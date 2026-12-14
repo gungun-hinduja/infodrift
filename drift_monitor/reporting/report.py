@@ -44,6 +44,12 @@ class HealthReporter:
                 continue
             print(f"== {entity_key} (model={ent.model_version}) ==")
             print(f"  window: {report.window_id} @ {report.timestamp}")
+            # Automatic Drift Diagnosis
+            diagnosis = None
+            diag_obj = getattr(report, "diagnosis", None)
+            if diag_obj is not None and hasattr(diag_obj, "verdict") and hasattr(diag_obj, "severity"):
+                diagnosis = diag_obj
+            print(f"  diagnosis: {diagnosis.verdict if diagnosis else 'n/a'} [severity: {diagnosis.severity if diagnosis else 'n/a'}]")
             for p in report.psi:
                 print(f"  PSI {p.feature}: {p.psi_score:.4f} [{p.drift_level}]")
             if report.brier is not None:
@@ -68,10 +74,13 @@ class HealthReporter:
             report = self.orchestrator.latest_report(entity_key)
             if report is None:
                 continue
+            diag_obj = getattr(report, 'diagnosis', None)
+            diag = diag_obj.as_dict() if diag_obj is not None else None
             out["entities"][entity_key] = {
                 "model_version": ent.model_version,
                 "baseline_id": ent.baseline_id,
                 "report": _serializable(report),
+                "diagnosis": diag,
             }
         if as_json:
             return json.dumps(out, indent=2, default=str)

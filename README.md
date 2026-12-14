@@ -136,6 +136,41 @@ HealthReporter(orch).print_summary()
 | TTD increasing; metrics stable | Operational latency growing — check feature staleness, routing |
 | ECE up; Brier stable | Miscalibration — try Platt / temperature scaling first |
 
+### Example: automatic drift diagnosis
+
+After each monitoring window, a diagnosis is attached to the report summarizing observed drift patterns in plain language. The rules map metric signals to a clear verdict, so you can act quickly—even without reading every chart.
+
+**Sample diagnosis reporting in Python:**
+
+```python
+from drift_monitor import DriftOrchestrator, HealthReporter
+from drift_monitor.monitoring.diagnosis import diagnose_run_report
+
+... # (register and run entity as per Quick start)
+
+report = orch.latest_report("AMF_v2::RegionA::N11")
+diagnosis = diagnose_run_report(report)
+print(f"Diagnosis: {diagnosis.verdict} [severity: {diagnosis.severity}]")
+
+# Pretty-printed summary includes diagnosis:
+HealthReporter(orch).print_summary()
+# Output:
+# == AMF_v2::RegionA::N11 (model=v5) ==
+#   window: 2026-04-12T15:00:00Z
+#   diagnosis: ML recall degraded; drift affecting predictions [severity: critical]
+#   PSI sbi_code: 0.2341 [critical]
+#   Brier=0.0700 ECE=0.0320
+#   alerts: 2
+#     [critical] recall_drift: Recall on class 'fail' dropped 0.32 (now 0.60, ref 0.92)
+```
+
+The *diagnosis* field is available in the summary print and downstream JSON:
+
+```python
+out = HealthReporter(orch).full_report(as_json=True)
+# 'diagnosis' key contains: {"verdict": ..., "severity": ..., "details": ...}
+```
+
 ## Limitations
 
 - Thresholds are local heuristics, not universal laws — calibrate against incident history.
