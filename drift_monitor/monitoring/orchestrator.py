@@ -80,7 +80,7 @@ class DriftOrchestrator:
         self,
         slo_config: dict[str, dict[str, float]] | None = None,
         *,
-        psi_bins: int = 3,
+        psi_bins: int = 10,
         divergence_window: int = 30,
         divergence_sigma: float = 3.0,
         log_window: int = 30,

@@ -6,9 +6,10 @@ import pytest
 from drift_monitor.monitoring.orchestrator import DriftOrchestrator
 
 def make_train_df() -> pd.DataFrame:
+    # PSIMonitor needs at least n_bins (default 10) training samples.
     return pd.DataFrame({
-        "n11_latency_ms": [1.0, 2.5, 1.7],
-        "sbi_code": ["A", "B", "C"],
+        "n11_latency_ms": [1.0, 2.5, 1.7, 3.2, 0.8, 2.1, 1.4, 2.9, 1.1, 3.6, 2.2, 1.9],
+        "sbi_code": ["A", "B", "C"] * 4,
     })
 
 def test_register_entity_good_entity_key() -> None:
